@@ -24,3 +24,27 @@ model PushSubscription {
   auth      String
   createdAt DateTime @default(now())
 }
+
+// --- ADD: Flat & FlatOwner models (1:1 by the SAME id) ---
+
+model Flat {
+  id        Int         @id @default(autoincrement())
+  block     String?     @db.VarChar(32)
+  flat_number    String      @db.VarChar(32)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  // back relation; no fields[] here because FlatOwner owns the FK (= same id)
+  owner     FlatOwner?
+}
+
+model FlatOwner {
+  /// Primary key == foreign key -> SAME id as Flat.id
+  id        Int       @id
+  name      String    @db.VarChar(191)
+  phone     String    @db.VarChar(64)
+  email     String?   @db.VarChar(191)
+
+  // 1:1 relation; 'id' references Flat.id, cascade on delete
+  flat      Flat      @relation(fields: [id], references: [id], onDelete: Cascade)
+}
